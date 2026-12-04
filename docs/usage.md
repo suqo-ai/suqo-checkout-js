@@ -88,6 +88,12 @@ Read off the container, so each block carries its own session:
 | `data-suqo-checkout="https://…"` | A full URL, used verbatim — an escape hatch for a non-standard path. |
 | `data-suqo-origin="https://…"` | Per-element base URL override. |
 | `data-suqo-checkout-block` | Marks the element as a container. |
+| `data-suqo-theme="dark"` | SUQO's built-in dark palette — see "Theming the embed". |
+| `data-suqo-background-color="#…"` | Host background colour — see "Theming the embed". |
+| `data-suqo-text-color="#…"` | Host text colour — see "Theming the embed". |
+| `data-suqo-border-color="#…"` | Host border colour — see "Theming the embed". |
+| `data-suqo-border-selected-color="#…"` | Selected payment method's border colour — see "Theming the embed". |
+| `data-suqo-primary-color="#…"` | Host accent/button colour — see "Theming the embed". |
 
 There are no attributes for the buyer — there's nothing for you to tell the block about them,
 since the session already carries the customer.
@@ -100,6 +106,13 @@ SuqoCheckout.mount('suqo-checkout-block', {
   flow: 'redirect',                 // optional — link instead of an iframe
   flowLabel: 'Continue to payment', // optional label for that link
   origin: 'https://test.suqo.ai',   // optional per-mount override
+  // optional — theme the embed, see "Theming the embed" below
+  theme: 'dark',
+  backgroundColor: '#101010',
+  textColor: '#ffffff',
+  borderColor: '#333333',
+  borderSelectedColor: '#00a86b',
+  primaryColor: '#00a86b',
   onReady:   function () {},
   onSuccess: function (params, message) {},          // gateway params + the backend's message
   onFailure: function (status, params, message) {},  // 'cancelled' | 'failed'
@@ -111,6 +124,7 @@ SuqoCheckout.unmount('suqo-checkout-block')
 
 SuqoCheckout.configure({
   origin, elementId, sessionId, flow, onReady, onSuccess, onFailure, onUnavailable, onIntent,
+  theme, backgroundColor, textColor, borderColor, borderSelectedColor, primaryColor,
 })
 
 SuqoCheckout.origin   // getter — the currently resolved base URL
@@ -134,6 +148,27 @@ or filtering. Every gateway names its transaction id differently (`data`, `pidx`
 **`message`** is separate from `params` because it comes from SUQO's backend, not the gateway —
 mixing the two would break that reconciliation. It's `undefined` when the backend said nothing;
 on a failure, it's often the only place the reason is stated.
+
+## Theming the embed
+
+Three cases, in priority order:
+
+1. `theme: 'dark'` (or `data-suqo-theme="dark"`) — SUQO's built-in dark palette. Overrides every
+   colour param below.
+2. No `theme`, one or more of `backgroundColor` / `textColor` / `borderColor` /
+   `borderSelectedColor` / `primaryColor` — the embed takes whichever of your colours you give
+   it and keeps its own default for the rest.
+3. Neither — SUQO's light defaults.
+
+Colours are 3- or 6-digit hex, with or without a leading `#` (`#fff`, `fff`, `#00A86B` all
+work). An invalid value, or one that fails the embed's own contrast check against its
+neighbouring colour, is silently dropped in favour of SUQO's default — this script does no
+validation of its own and never errors on a bad colour.
+
+This only affects the embedded iframe. It's a no-op under `data-suqo-flow="redirect"`, since
+that flow renders a link to the hosted checkout instead of a frame. It's also safe to adopt
+ahead of a checkout deployment that doesn't yet understand these params: unknown hash fragments
+are simply ignored there, so an older checkout keeps rendering its own defaults.
 
 ## How a payment settles
 

@@ -90,6 +90,7 @@ merchant.com/checkout
 └─ <div id="my-payment-area" data-suqo-checkout-session-id="cks_…">
    │
    └─ iframe  src = <origin>/c/cks_…#parentOrigin=<encoded merchant origin>
+                                     [&theme=dark | &backgroundColor=…&textColor=…&…]
       │
       │  ── frame boot ─────────────────────────────────────────────
       ├─ layout mounts  → postToHost('suqo:alive')     ── host clears its load deadline
@@ -133,6 +134,11 @@ merchant.com/checkout
                                           → host fires onSuccess / onFailure
                                             → MERCHANT decides what happens next
 ```
+
+The bracketed `theme`/colour params are optional and host-supplied (`mount()`/`configure()`
+options or `data-suqo-*` attributes — see README.md "Theming the embed"). They are validated
+entirely on the frame side (`frontend/src/lib/embed/theme.ts`): this script appends whatever
+string it's given, URL-encoded, and never inspects or rejects a colour value itself.
 
 ---
 

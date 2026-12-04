@@ -161,9 +161,14 @@ Three cases, in priority order:
 3. Neither — SUQO's light defaults.
 
 Colours are 3- or 6-digit hex, with or without a leading `#` (`#fff`, `fff`, `#00A86B` all
-work). An invalid value, or one that fails the embed's own contrast check against its
-neighbouring colour, is silently dropped in favour of SUQO's default — this script does no
-validation of its own and never errors on a bad colour.
+work). An invalid value is always dropped. Two contrast guards apply on top of that:
+`backgroundColor` and `textColor` are checked **as a pair** against WCAG AA (4.5:1) — if you set
+only one, it's checked against SUQO's default for the other, and a failing pair drops **both**,
+not just the one you set — so a dark `backgroundColor` needs a light `textColor` alongside it,
+or it won't take effect at all. `primaryColor` is checked on its own, against the Pay button's
+white label (3:1), and dropped alone if it fails. `borderColor` and `borderSelectedColor` have
+no contrast check. This script does no validation of its own — all of the above happens on the
+frame side — and never errors on a bad colour.
 
 This only affects the embedded iframe. It's a no-op under `data-suqo-flow="redirect"`, since
 that flow renders a link to the hosted checkout instead of a frame. It's also safe to adopt

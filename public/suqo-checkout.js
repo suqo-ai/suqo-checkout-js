@@ -222,7 +222,7 @@
     for (var i = 0; i < THEME_HASH_PARAMS.length; i++) {
       var key = THEME_HASH_PARAMS[i]
       var value = opts[key]
-      if (value) params.push(key + '=' + encodeURIComponent(value))
+      if (value) params.push(key + '=' + encodeURIComponent(String(value)))
     }
   }
 

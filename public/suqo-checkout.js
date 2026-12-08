@@ -132,6 +132,12 @@
      * docs/protocol.md on `suqo:intent` for why this exists instead of the frame just doing it.
      */
     onIntent: null,
+    theme: null,
+    backgroundColor: null,
+    textColor: null,
+    borderColor: null,
+    borderSelectedColor: null,
+    primaryColor: null,
   }
 
   // ───────────────────────── origin resolution ─────────────────────────
@@ -197,6 +203,29 @@
     return candidate ? trimTrailingSlash(candidate) : null
   }
 
+  /** Exact names the frame's `src/lib/embed/theme.ts` reads off its own URL hash. */
+  var THEME_HASH_PARAMS = [
+    'theme',
+    'backgroundColor',
+    'textColor',
+    'borderColor',
+    'borderSelectedColor',
+    'primaryColor',
+  ]
+
+  /**
+   * Appends any of the six theme/colour params `opts` carries to `params`, verbatim and
+   * URL-encoded. No validation here — hex-checking and contrast guards are the frame's job
+   * (`theme.ts`); this script only has to get the string there intact.
+   */
+  function appendThemeParams(params, opts) {
+    for (var i = 0; i < THEME_HASH_PARAMS.length; i++) {
+      var key = THEME_HASH_PARAMS[i]
+      var value = opts[key]
+      if (value) params.push(key + '=' + encodeURIComponent(String(value)))
+    }
+  }
+
   /**
    * Builds the frame URL.
    *
@@ -233,8 +262,10 @@
     // `[#&]parentOrigin=`, so joining with `&` when a hash is already present is what it
     // expects either way.
     var hashJoin = url.indexOf('#') === -1 ? '#' : '&'
+    var hashParams = ['parentOrigin=' + encodeURIComponent(window.location.origin)]
+    appendThemeParams(hashParams, opts)
     return {
-      url: url + hashJoin + 'parentOrigin=' + encodeURIComponent(window.location.origin),
+      url: url + hashJoin + hashParams.join('&'),
       flow: flow,
     }
   }
@@ -536,6 +567,33 @@
         takeConfiguredSessionId() ||
         undefined,
       origin: opts.origin || container.getAttribute('data-suqo-origin') || undefined,
+      theme:
+        opts.theme || container.getAttribute('data-suqo-theme') || defaults.theme || undefined,
+      backgroundColor:
+        opts.backgroundColor ||
+        container.getAttribute('data-suqo-background-color') ||
+        defaults.backgroundColor ||
+        undefined,
+      textColor:
+        opts.textColor ||
+        container.getAttribute('data-suqo-text-color') ||
+        defaults.textColor ||
+        undefined,
+      borderColor:
+        opts.borderColor ||
+        container.getAttribute('data-suqo-border-color') ||
+        defaults.borderColor ||
+        undefined,
+      borderSelectedColor:
+        opts.borderSelectedColor ||
+        container.getAttribute('data-suqo-border-selected-color') ||
+        defaults.borderSelectedColor ||
+        undefined,
+      primaryColor:
+        opts.primaryColor ||
+        container.getAttribute('data-suqo-primary-color') ||
+        defaults.primaryColor ||
+        undefined,
     }
 
     var built = buildUrl(config)
@@ -1199,6 +1257,14 @@
       if (options.onFailure) defaults.onFailure = options.onFailure
       if (options.onUnavailable) defaults.onUnavailable = options.onUnavailable
       if (options.onIntent) defaults.onIntent = options.onIntent
+      if (options.theme) defaults.theme = String(options.theme)
+      if (options.backgroundColor) defaults.backgroundColor = String(options.backgroundColor)
+      if (options.textColor) defaults.textColor = String(options.textColor)
+      if (options.borderColor) defaults.borderColor = String(options.borderColor)
+      if (options.borderSelectedColor) {
+        defaults.borderSelectedColor = String(options.borderSelectedColor)
+      }
+      if (options.primaryColor) defaults.primaryColor = String(options.primaryColor)
       // A merchant who configures after the block is already in the DOM still gets it mounted.
       discover()
       return api

@@ -106,6 +106,12 @@ Read off the container, so each block carries its own session.
 | `data-suqo-checkout="https://…"` | Full URL, used verbatim — the escape hatch for a non-standard path |
 | `data-suqo-origin="https://…"` | Per-element base URL override |
 | `data-suqo-checkout-block` | Marks the element as a container |
+| `data-suqo-theme="dark"` | SUQO's built-in dark palette — see "Theming the embed" |
+| `data-suqo-background-color="#…"` | Host background colour — see "Theming the embed" |
+| `data-suqo-text-color="#…"` | Host text colour — see "Theming the embed" |
+| `data-suqo-border-color="#…"` | Host border colour — see "Theming the embed" |
+| `data-suqo-border-selected-color="#…"` | Selected payment method's border colour — see "Theming the embed" |
+| `data-suqo-primary-color="#…"` | Host accent/button colour — see "Theming the embed" |
 
 That is the whole surface. There are no attributes for the buyer, because there is nothing for
 you to tell us about them — the session already carries the customer.
@@ -118,6 +124,13 @@ SuqoCheckout.mount('suqo-checkout-block', {
   flow: 'redirect',                 // optional — link instead of an iframe
   flowLabel: 'Continue to payment', // optional label for that link
   origin: 'https://test.suqo.ai',   // optional per-mount override
+  // optional — theme the embed, see "Theming the embed" below
+  theme: 'dark',
+  backgroundColor: '#101010',
+  textColor: '#ffffff',
+  borderColor: '#333333',
+  borderSelectedColor: '#00a86b',
+  primaryColor: '#00a86b',
   onReady:   function () {},
   onSuccess: function (params, message) {},          // gateway params + the backend's message
   onFailure: function (status, params, message) {},  // 'cancelled' | 'failed'
@@ -128,6 +141,7 @@ SuqoCheckout.mount('suqo-checkout-block', {
 SuqoCheckout.unmount('suqo-checkout-block')
 SuqoCheckout.configure({
   origin, elementId, sessionId, flow, onReady, onSuccess, onFailure, onUnavailable, onIntent,
+  theme, backgroundColor, textColor, borderColor, borderSelectedColor, primaryColor,
 })
 SuqoCheckout.origin   // getter — the currently resolved base URL
 ```
@@ -151,6 +165,32 @@ normalising here would throw away the only field you can match on.
 argument for a reason: `params` belongs to the gateway, and mixing our own keys into it would
 break exactly that reconciliation. It is `undefined` when the backend said nothing, so it is
 never copy the SDK invented — on a failure it is usually the only place the reason exists.
+
+### Theming the embed
+
+Three cases, in priority order:
+
+1. `theme: 'dark'` (or `data-suqo-theme="dark"`) — SUQO's built-in dark palette. Overrides every
+   colour param below.
+2. No `theme`, one or more of `backgroundColor` / `textColor` / `borderColor` /
+   `borderSelectedColor` / `primaryColor` — the embed takes whichever of your colours you give
+   it and keeps its own default for the rest.
+3. Neither — SUQO's light defaults.
+
+Colours are 3- or 6-digit hex, with or without a leading `#` (`#fff`, `fff`, `#00A86B` all
+work). An invalid value is always dropped. Two contrast guards apply on top of that:
+`backgroundColor` and `textColor` are checked **as a pair** against WCAG AA (4.5:1) — if you set
+only one, it's checked against SUQO's default for the other, and a failing pair drops **both**,
+not just the one you set — so a dark `backgroundColor` needs a light `textColor` alongside it,
+or it won't take effect at all. `primaryColor` is checked on its own, against the Pay button's
+white label (3:1), and dropped alone if it fails. `borderColor` and `borderSelectedColor` have
+no contrast check. This script does no validation of its own — all of the above happens on the
+frame side — and never errors on a bad colour.
+
+This only affects the embedded iframe. It is a no-op under `data-suqo-flow="redirect"`, since
+that flow renders a link to the hosted checkout instead of a frame. It is also safe to ship
+ahead of a `frontend` deployment that doesn't yet understand these params: unknown hash
+fragments are simply ignored there, so an older checkout keeps rendering its own defaults.
 
 ### Base URL resolution
 

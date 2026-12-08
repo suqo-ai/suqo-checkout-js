@@ -162,8 +162,8 @@ Three cases, in priority order:
 
 With `configure({ theme: 'dark' })` set globally, the only way to opt one block back out to
 SUQO's light defaults is `mount(id, { theme: 'light' })` on that block — any non-`'dark'` value
-is passed through and ignored by the frame, so it falls back to `colours`/defaults per the rules
-above.
+is passed through and ignored by the frame, so it falls back to your colours or the defaults
+per the rules above.
 
 Colours are 3- or 6-digit hex, with or without a leading `#` (`#fff`, `fff`, `#00A86B` all
 work). An invalid value is always dropped. Two contrast guards apply on top of that:

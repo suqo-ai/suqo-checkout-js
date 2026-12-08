@@ -95,6 +95,34 @@
     <div class="block" id="my-payment-areaa" data-suqo-origin="http://192.168.1.238:3000"
       data-suqo-checkout-session-id="cks_eIHOC2C6y"></div>
 
+    <!--
+      THEMING (optional) — swap the block above for ONE of the two versions below.
+
+      Option 1: built-in dark palette
+        data-suqo-theme="dark"
+          SUQO's own dark theme, applied by the frame. Overrides every colour attribute, so
+          do not combine it with the ones in option 2 — the colours would be ignored.
+
+      <div class="block" id="my-payment-areaa" data-suqo-origin="http://192.168.1.238:3000"
+        data-suqo-checkout-session-id="cks_eIHOC2C6y" data-suqo-theme="dark"></div>
+
+
+      Option 2: your own colours (any can be left out; it then keeps SUQO's default)
+        data-suqo-background-color="#101010"       page/card background
+        data-suqo-text-color="#FFFFFF"             text. Must be readable on the background
+                                                   (4.5:1) or BOTH are dropped
+        data-suqo-border-color="#333333"           borders and dividers
+        data-suqo-border-selected-color="#00A86B"  border of the selected payment method
+        data-suqo-primary-color="#007A5E"          Pay button. Must be readable against its
+                                                   white label (3:1) or it is dropped
+
+      <div class="block" id="my-payment-areaa" data-suqo-origin="http://192.168.1.238:3000"
+        data-suqo-checkout-session-id="cks_eIHOC2C6y"
+        data-suqo-background-color="#101010" data-suqo-text-color="#FFFFFF"
+        data-suqo-border-color="#333333" data-suqo-border-selected-color="#00A86B"
+        data-suqo-primary-color="#007A5E"></div>
+    -->
+
     <!-- <h2>Opted out — <code>data-suqo-flow="redirect"</code></h2>
     <p>
       For a merchant who already knows they are inside their own WebView. No iframe at all:
